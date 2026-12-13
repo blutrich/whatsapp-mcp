@@ -217,11 +217,13 @@ The bridge reports progress on stdout with machine-readable lines:
 | `WHATSAPP_PHASE connecting` / `transport-connected` | Socket to WhatsApp is open |
 | `PAIRING_PAGE_READY <path>/index.html` | A pairing page was opened in the user's browser (only with `WHATSAPP_QR_PAGE=1`). Easiest option when you start the bridge for a user |
 | `PAIRING_QR_READY <path>.png` | A QR image was written (only with `WHATSAPP_QR_OUTPUT`). Show it to the user. A new one replaces it about every 20 seconds |
+| `PAIRING_CODE_READY <code>` | A pairing code was issued (only with `WHATSAPP_PAIR_PHONE`). Show it to the user to type on their phone |
 | `WHATSAPP_PHASE qr-timeout` | Nobody scanned in time. Exit code 1. Start again |
 | `WHATSAPP_PHASE authenticated` | Logged in |
 | `WHATSAPP_PHASE paired` | A QR scan in this run completed and login succeeded |
 | `WHATSAPP_PHASE api-ready` | Local API is listening. The MCP server can be used now |
 | `WHATSAPP_PHASE api-listen-failed` | The port is taken, usually by another bridge. Exit code 1 |
+| `WHATSAPP_PHASE pair-phone-invalid`, `pair-code-failed` | The number in `WHATSAPP_PAIR_PHONE` is not a full international number, or WhatsApp refused to issue a code. Exit code 1 |
 | `WHATSAPP_PHASE version-refresh-failed`, `connect-failed`, `authentication-timeout`, `pairing-failed` | Could not reach or log in to WhatsApp. Exit code 1 |
 | `WHATSAPP_PHASE logged-out` | The phone removed this linked device. The bridge exits with code 1. Start it again to pair; the message history is kept |
 | `WHATSAPP_PHASE pairing-cancelled` | The bridge was stopped while waiting for a scan |
@@ -311,6 +313,7 @@ All settings are environment variables. None are required.
 | `WHATSAPP_MAX_MEDIA_MB` | `100` | Largest file that may be sent or downloaded |
 | `WHATSAPP_BRIDGE_PORT` | `8080` | Port of the local API (always on `127.0.0.1`) |
 | `WHATSAPP_QR_PAGE` | unset | Set to `1` to show the pairing QR on a self-refreshing page in your browser instead of the terminal (macOS, and Linux with `xdg-open`). The page is removed when pairing ends |
+| `WHATSAPP_PAIR_PHONE` | unset | Your full international number, for example `972501234567`. The bridge then prints an eight-character code instead of a QR code; type it on your phone under **Linked devices > Link a device > Link with phone number instead**. Use it when the bridge's screen is on the same phone, so a QR code cannot be scanned |
 | `WHATSAPP_QR_OUTPUT` | unset | Path prefix. Saves the pairing QR as `<prefix>-<number>.png` instead of drawing it in the terminal |
 | `WHATSAPP_LOG_MESSAGES` | unset | Set to `1` to include message text in the bridge log |
 | `WHATSAPP_NOTIFY` | on | Set to `0` to turn off desktop notifications |

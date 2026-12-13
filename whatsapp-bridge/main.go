@@ -1085,6 +1085,17 @@ func runBridge() (exitCode int) {
 		}
 		defer page.close()
 
+		// WHATSAPP_PAIR_PHONE asks for a code to type on the phone instead
+		pairPhone := ""
+		if raw := os.Getenv("WHATSAPP_PAIR_PHONE"); raw != "" {
+			if pairPhone, err = pairPhoneNumber(raw); err != nil {
+				logger.Errorf("%v", err)
+				fmt.Println("WHATSAPP_PHASE pair-phone-invalid")
+				return
+			}
+		}
+		pairCodeRequested := false
+
 		// Ctrl+C or a stop request during pairing must still clean up the
 		// QR image and the pairing page, so it is handled here.
 		interrupted := make(chan os.Signal, 1)
@@ -1108,6 +1119,22 @@ func runBridge() (exitCode int) {
 				fmt.Println("WHATSAPP_QR_EVENT " + evt.Event)
 				switch evt.Event {
 				case "code":
+					if pairPhone != "" {
+						// Later code events only refresh the QR code, which is not shown here
+						if pairCodeRequested {
+							continue
+						}
+						pairCodeRequested = true
+						code, pairErr := client.PairPhone(qrContext, pairPhone, true, whatsmeow.PairClientChrome, "Chrome (Linux)")
+						if pairErr != nil {
+							logger.Errorf("Failed to request a pairing code: %v", pairErr)
+							fmt.Println("WHATSAPP_PHASE pair-code-failed")
+							return
+						}
+						fmt.Println("PAIRING_CODE_READY " + code)
+						fmt.Println("On your phone: WhatsApp > Linked devices > Link a device > Link with phone number instead")
+						continue
+					}
 					fmt.Println("\nScan this QR code with your WhatsApp app:")
 					if page != nil {
 						if showErr := page.show(evt.Code); showErr != nil {
